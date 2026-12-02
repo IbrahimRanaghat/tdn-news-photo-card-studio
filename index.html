@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TDN বাংলা — নিউজ ও কোটেশন পোস্টার স্টুডিও</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700;800&family=Tiro+Bangla:ital@0;1&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- MediaPipe Selfie Segmentation for automatic portrait background removal -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img src="assets/tdn-bangla-logo.png" alt="TDN বাংলা" class="brand-logo-img" />
+      <div>
+        <h1>TDN বাংলা স্টুডিও</h1>
+        <p class="subtitle">www.tdnbangla.in</p>
+      </div>
+    </div>
+
+    <!-- Top Mode Switcher: News Card vs Quotation Poster -->
+    <div class="mode-switcher" role="group" aria-label="স্টুডিও মোড">
+      <button type="button" class="mode-btn active" data-mode="news">📰 নিউজ কার্ড</button>
+      <button type="button" class="mode-btn" data-mode="quote">💬 কোটেশন পোস্টার</button>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" id="btnSavePreset" class="btn btn-secondary" title="চ্যানেলের তথ্য ও ডিজাইন সেভ করুন">
+        সেভ
+      </button>
+      <button type="button" id="btnResetDemo" class="btn btn-ghost" title="ডিফল্ট ডাটায় ফিরে যান">
+        রিসেট
+      </button>
+      <div class="download-group">
+        <select id="exportFormat" aria-label="এক্সপোর্ট ফরম্যাট">
+          <option value="png">PNG</option>
+          <option value="jpeg">JPG</option>
+        </select>
+        <button type="button" id="btnDownload" class="btn btn-primary">
+          ⬇ ডাউনলোড
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left / Bottom Controls Panel -->
+    <aside class="controls-panel" aria-label="কার্ড কাস্টমাইজেশন">
+      <div class="tabs desktop-tabs" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="content" id="tabBtnContent">📝 খবর ও ছবি</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="design" id="tabBtnDesign">🎨 টেমপ্লেট ও রঙ</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="channel" id="tabBtnChannel">📺 চ্যানেল ও সোশ্যাল</button>
+      </div>
+
+      <!-- TAB 1A: NEWS CARD CONTENT -->
+      <section class="tab-panel active" id="tab-content" role="tabpanel">
+        <div class="control-group">
+          <div class="label-row">
+            <label for="categoryTag">ক্যাটাগরি ট্যাগ</label>
+            <label class="switch">
+              <input type="checkbox" id="showCategory" checked />
+              <span class="slider"></span>
+              <span class="switch-text">দেখান</span>
+            </label>
+          </div>
+          <input type="text" id="categoryTag" value="ব্রেকিং নিউজ" placeholder="যেমন: জাতীয়, খেলাধুলা, ব্রেকিং" />
+        </div>
+
+        <div class="control-group">
+          <label for="headlineText">উপরের শিরোনাম (Headline)</label>
+          <textarea
+            id="headlineText"
+            rows="3"
+            placeholder="এখানে খবরের মূল শিরোনাম লিখুন..."
+          >দেশে প্রযুক্তি খাতে *নতুন বিনিয়োগের ঘোষণা*, তরুণদের জন্য তৈরি হবে হাজারো কর্মসংস্থান</textarea>
+          <div class="hint">যেকোনো অংশ বেশি হাইলাইট করতে <code>*শব্দ*</code> ব্যবহার করুন।</div>
+        </div>
+
+        <div class="control-row-2">
+          <div class="control-group">
+            <label for="headlineSize">শিরোনাম সাইজ (<span id="headlineSizeVal">48</span>px)</label>
+            <input type="range" id="headlineSize" min="28" max="72" value="48" />
+          </div>
+          <div class="control-group">
+            <label for="headlineHighlightStyle">হাইলাইট স্টাইল</label>
+            <select id="headlineHighlightStyle">
+              <option value="box" selected>বক্স হাইলাইট (বেশি ফোকাস)</option>
+              <option value="color">উজ্জ্বল রঙিন লেখা</option>
+              <option value="underline">নিচে হাইলাইট দাগ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-row-2">
+          <div class="control-group">
+            <label for="headlineAlign">অ্যালাইনমেন্ট</label>
+            <select id="headlineAlign">
+              <option value="center" selected>মাঝখানে</option>
+              <option value="left">বাম দিকে</option>
+              <option value="right">ডান দিকে</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="fontFamily">বাংলা ফন্ট</label>
+            <select id="fontFamily">
+              <option value="'Hind Siliguri', 'Noto Sans Bengali', sans-serif" selected>Hind Siliguri</option>
+              <option value="'Noto Sans Bengali', sans-serif">Noto Sans Bengali</option>
+              <option value="'Tiro Bangla', serif">Tiro Bangla (সংবাদপত্র)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="label-row">
+            <label for="dateText">তারিখ / সময়</label>
+            <label class="switch">
+              <input type="checkbox" id="showDate" checked />
+              <span class="slider"></span>
+              <span class="switch-text">দেখান</span>
+            </label>
+          </div>
+          <input type="text" id="dateText" placeholder="তারিখ" />
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Photo Merge / Layout -->
+        <div class="control-group">
+          <label>ছবির লেআউট ও মার্জ (Photo Merge)</label>
+          <div class="segmented-control" id="photoLayoutGroup" role="group" aria-label="ছবির লেআউট">
+            <button type="button" class="seg-btn active" data-layout="single">১টি ছবি</button>
+            <button type="button" class="seg-btn" data-layout="split-v">২টি পাশাপাশি</button>
+            <button type="button" class="seg-btn" data-layout="split-h">২টি উপরে-নিচে</button>
+          </div>
+        </div>
+
+        <!-- Photo 1 -->
+        <div class="photo-card-box">
+          <div class="photo-box-header">
+            <span>ছবি ১ (মূল ছবি)</span>
+            <button type="button" id="btnClearPhoto1" class="mini-btn" hidden>মুছুন</button>
+          </div>
+          <div class="upload-dropzone" id="photoDropzone1">
+            <input type="file" id="photoInput1" accept="image/*" hidden />
+            <div class="dropzone-content">
+              <span class="dropzone-title">ছবি ১ আপলোড করুন বা ট্যাপ করুন</span>
+              <span class="dropzone-sub">JPG, PNG, WebP</span>
+            </div>
+          </div>
+          <div class="control-row-3" style="margin-top: 10px;">
+            <div class="control-group">
+              <label for="photo1Zoom">জুম (<span id="photo1ZoomVal">100</span>%)</label>
+              <input type="range" id="photo1Zoom" min="100" max="220" value="100" />
+            </div>
+            <div class="control-group">
+              <label for="photo1X">ডানে-বামে (<span id="photo1XVal">50</span>%)</label>
+              <input type="range" id="photo1X" min="0" max="100" value="50" />
+            </div>
+            <div class="control-group">
+              <label for="photo1Y">উপরে-নিচে (<span id="photo1YVal">50</span>%)</label>
+              <input type="range" id="photo1Y" min="0" max="100" value="50" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Photo 2 -->
+        <div class="photo-card-box" id="photo2Container" hidden>
+          <div class="photo-box-header">
+            <span>ছবি ২ (মার্জ ছবি)</span>
+            <button type="button" id="btnClearPhoto2" class="mini-btn" hidden>মুছুন</button>
+          </div>
+          <div class="upload-dropzone" id="photoDropzone2">
+            <input type="file" id="photoInput2" accept="image/*" hidden />
+            <div class="dropzone-content">
+              <span class="dropzone-title">ছবি ২ আপলোড করুন বা ট্যাপ করুন</span>
+              <span class="dropzone-sub">পাশাপাশি বা উপরে-নিচে মার্জ হবে</span>
+            </div>
+          </div>
+          <div class="control-row-3" style="margin-top: 10px;">
+            <div class="control-group">
+              <label for="photo2Zoom">জুম (<span id="photo2ZoomVal">100</span>%)</label>
+              <input type="range" id="photo2Zoom" min="100" max="220" value="100" />
+            </div>
+            <div class="control-group">
+              <label for="photo2X">ডানে-বামে (<span id="photo2XVal">50</span>%)</label>
+              <input type="range" id="photo2X" min="0" max="100" value="50" />
+            </div>
+            <div class="control-group">
+              <label for="photo2Y">উপরে-নিচে (<span id="photo2YVal">50</span>%)</label>
+              <input type="range" id="photo2Y" min="0" max="100" value="50" />
+            </div>
+          </div>
+        </div>
+
+        <div class="control-row-2">
+          <div class="control-group">
+            <label for="photoRadius">ছবির কোণা রাউন্ড (<span id="photoRadiusVal">16</span>px)</label>
+            <input type="range" id="photoRadius" min="0" max="40" value="16" />
+          </div>
+          <div class="control-group" id="mergeGapGroup" hidden>
+            <label for="mergeGap">মার্জ গ্যাপ (<span id="mergeGapVal">6</span>px)</label>
+            <input type="range" id="mergeGap" min="0" max="20" value="6" />
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 1B: QUOTATION POSTER CONTENT -->
+      <section class="tab-panel" id="tab-quote-content" role="tabpanel">
+        <div class="control-group">
+          <label for="quoteText">উক্তি / বক্তব্য (Quotation)</label>
+          <textarea
+            id="quoteText"
+            rows="3"
+            placeholder="এখানে উক্তি বা বক্তব্য লিখুন..."
+          >নিজের উপর বিশ্বাস রাখো, *কঠোর পরিশ্রম* আর সততা তোমাকে একদিন ঠিকই সফলতার শীর্ষে পৌঁছে দেবে।</textarea>
+          <div class="hint">হাইলাইট করতে <code>*শব্দ*</code> ব্যবহার করুন। যেমন: <code>*কঠোর পরিশ্রম*</code></div>
+        </div>
+
+        <div class="control-row-2">
+          <div class="control-group">
+            <label for="quoteSpeaker">বক্তার নাম</label>
+            <input type="text" id="quoteSpeaker" value="এ. পি. জে. আব্দুল কালাম" placeholder="নাম লিখুন" />
+          </div>
+          <div class="control-group">
+            <label for="quoteRole">পদবি / পরিচয়</label>
+            <input type="text" id="quoteRole" value="বিশিষ্ট বিজ্ঞানী ও প্রাক্তন রাষ্ট্রপতি" placeholder="পদবি (ঐচ্ছিক)" />
+          </div>
+        </div>
+
+        <div class="control-row-2">
+          <div class="control-group">
+            <label for="quoteSize">উক্তির সাইজ (<span id="quoteSizeVal">42</span>px)</label>
+            <input type="range" id="quoteSize" min="26" max="62" value="42" />
+          </div>
+          <div class="control-group">
+            <label for="quoteSubtext">অতিরিক্ত ট্যাগ/ফুটনোট</label>
+            <input type="text" id="quoteSubtext" value="Quote of the day" placeholder="যেমন: #TDNBangla" />
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Portrait Photo with Auto BG Remove -->
+        <div class="photo-card-box">
+          <div class="photo-box-header">
+            <span>ব্যক্তির ছবি (Auto BG Remove)</span>
+            <button type="button" id="btnClearQuotePhoto" class="mini-btn" hidden>মুছুন</button>
+          </div>
+          <div class="upload-dropzone" id="quotePhotoDropzone">
+            <input type="file" id="quotePhotoInput" accept="image/*" hidden />
+            <div class="dropzone-content">
+              <span class="dropzone-title">ব্যক্তির ছবি আপলোড করুন</span>
+              <span class="dropzone-sub">অটোমেটিক ব্যাকগ্রাউন্ড রিমুভ হয়ে ডিজাইনে মিশে যাবে</span>
+            </div>
+          </div>
+
+          <div id="bgRemoveStatus" class="bg-status" hidden>ব্যাকগ্রাউন্ড রিমুভ হচ্ছে...</div>
+
+          <div class="quote-photo-toggles" style="margin-top: 10px;">
+            <label class="switch">
+              <input type="checkbox" id="quoteAutoBgRemove" checked />
+              <span class="slider"></span>
+              <span class="switch-text">অটো BG রিমুভ</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="quoteBwPortrait" checked />
+              <span class="slider"></span>
+              <span class="switch-text">সাদাকালো পোর্ট্রেট (B&amp;W)</span>
+            </label>
+          </div>
+
+          <div class="control-row-3" style="margin-top: 10px;">
+            <div class="control-group">
+              <label for="quotePhotoZoom">জুম (<span id="quotePhotoZoomVal">100</span>%)</label>
+              <input type="range" id="quotePhotoZoom" min="60" max="200" value="100" />
+            </div>
+            <div class="control-group">
+              <label for="quotePhotoX">ডানে-বামে (<span id="quotePhotoXVal">0</span>)</label>
+              <input type="range" id="quotePhotoX" min="-150" max="150" value="0" />
+            </div>
+            <div class="control-group">
+              <label for="quotePhotoY">উপরে-নিচে (<span id="quotePhotoYVal">0</span>)</label>
+              <input type="range" id="quotePhotoY" min="-150" max="150" value="0" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2A: NEWS CARD TEMPLATES & COLORS -->
+      <section class="tab-panel" id="tab-design" role="tabpanel">
+        <div class="control-group">
+          <label>নিউজ কার্ড টেমপ্লেট (৮টি আলাদা ডিজাইন)</label>
+          <div class="layout-template-grid" id="layoutTemplateGrid"></div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="control-group">
+          <label>কালার প্যালেট (১২টি থিম)</label>
+          <div class="palette-grid" id="paletteGrid"></div>
+        </div>
+
+        <div class="control-group">
+          <label for="cardRatio">কার্ডের সাইজ (Aspect Ratio)</label>
+          <select id="cardRatio">
+            <option value="1080x1080" selected>১:১ স্কয়ার (1080×1080 — ফেসবুক/ইনস্টা)</option>
+            <option value="1080x1350">৪:৫ পোর্ট্রেট (1080×1350 — মোবাইল ফিড)</option>
+            <option value="1200x675">১৬:৯ ল্যান্ডস্কেপ (1200×675 — ইউটিউব)</option>
+          </select>
+        </div>
+
+        <div class="control-row-3">
+          <div class="control-group">
+            <label for="bgColor">ব্যাকগ্রাউন্ড</label>
+            <input type="color" id="bgColor" value="#0f172a" />
+          </div>
+          <div class="control-group">
+            <label for="accentColor">মূল রঙ</label>
+            <input type="color" id="accentColor" value="#2563eb" />
+          </div>
+          <div class="control-group">
+            <label for="textColor">শিরোনাম রঙ</label>
+            <input type="color" id="textColor" value="#f8fafc" />
+          </div>
+        </div>
+
+        <div class="control-row-2">
+          <div class="control-group">
+            <label for="highlightColor">হাইলাইট রঙ (*শব্দ*)</label>
+            <input type="color" id="highlightColor" value="#facc15" />
+          </div>
+          <div class="control-group">
+            <label for="footerBgColor">ফুটার রঙ</label>
+            <input type="color" id="footerBgColor" value="#090d16" />
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2B: QUOTATION POSTER TEMPLATES (9 DESIGNS) -->
+      <section class="tab-panel" id="tab-quote-templates" role="tabpanel">
+        <div class="control-group">
+          <label>কোটেশন পোস্টার টেমপ্লেট (৯টি প্রিমিয়াম ডিজাইন)</label>
+          <div class="quote-template-grid" id="quoteTemplateGrid"></div>
+        </div>
+
+        <div class="control-group">
+          <label for="quoteAccentOverride">নিজস্ব অ্যাকসেন্ট রঙ (ঐচ্ছিক)</label>
+          <div class="inline-color-row">
+            <input type="color" id="quoteAccentOverride" value="#16a34a" />
+            <button type="button" id="btnResetQuoteAccent" class="btn btn-secondary">টেমপ্লেটের ডিফল্ট রঙ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CHANNEL, SOCIAL ICONS & COMMENT BADGE -->
+      <section class="tab-panel" id="tab-channel" role="tabpanel">
+        <div class="control-group">
+          <div class="label-row">
+            <label for="channelName">নিউজ চ্যানেলের নাম</label>
+            <label class="switch">
+              <input type="checkbox" id="showChannelName" checked />
+              <span class="slider"></span>
+              <span class="switch-text">দেখান</span>
+            </label>
+          </div>
+          <input type="text" id="channelName" value="TDN বাংলা" placeholder="আপনার নিউজ চ্যানেলের নাম" />
+        </div>
+
+        <div class="control-group">
+          <label for="channelWebsite">চ্যানেলের ওয়েবসাইট (ডিফল্ট: www.tdnbangla.in)</label>
+          <input type="text" id="channelWebsite" value="www.tdnbangla.in" placeholder="www.yournews.com" />
+        </div>
+
+        <div class="control-group">
+          <label>চ্যানেলের লোগো (পরিবর্তনযোগ্য)</label>
+          <div class="logo-upload-row">
+            <label for="logoInput" class="btn btn-secondary">নতুন লোগো দিন</label>
+            <input type="file" id="logoInput" accept="image/*" hidden />
+            <button type="button" id="btnDefaultLogo" class="btn btn-ghost">TDN ডিফল্ট লোগো</button>
+          </div>
+          <div class="control-row-2" style="margin-top: 10px;">
+            <div class="control-group">
+              <label for="logoSize">লোগো সাইজ (<span id="logoSizeVal">62</span>px)</label>
+              <input type="range" id="logoSize" min="36" max="110" value="62" />
+            </div>
+            <div class="control-group">
+              <label for="logoShape">লোগো আকার</label>
+              <select id="logoShape">
+                <option value="contain" selected>স্বাভাবিক (Original)</option>
+                <option value="rounded">রাউন্ডেড</option>
+                <option value="circle">গোল (Circle)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- Follow us on Social Media Icons -->
+        <div class="feature-toggle-card">
+          <div class="label-row">
+            <div>
+              <div class="feature-title">Follow us on (সোশ্যাল আইকন)</div>
+              <div class="feature-sub">নিচের দিকে সোশ্যাল মিডিয়া আইকন দেখান</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="showSocialRow" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div id="socialOptionsBody" class="comment-options-body">
+            <div class="control-group">
+              <label for="socialLabel">সোশ্যাল লেখা</label>
+              <input type="text" id="socialLabel" value="Follow us on:" placeholder="Follow us on:" />
+            </div>
+            <div class="social-checks-grid">
+              <label class="social-check"><input type="checkbox" id="socFacebook" checked /> Facebook</label>
+              <label class="social-check"><input type="checkbox" id="socYoutube" checked /> YouTube</label>
+              <label class="social-check"><input type="checkbox" id="socInstagram" checked /> Instagram</label>
+              <label class="social-check"><input type="checkbox" id="socTwitter" checked /> X (Twitter)</label>
+              <label class="social-check"><input type="checkbox" id="socWhatsapp" /> WhatsApp</label>
+              <label class="social-check"><input type="checkbox" id="socTelegram" /> Telegram</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- "বিস্তারিত কমেন্টে" On/Off Option -->
+        <div class="feature-toggle-card">
+          <div class="label-row">
+            <div>
+              <div class="feature-title">"বিস্তারিত কমেন্টে" অপশন</div>
+              <div class="feature-sub">প্রয়োজন অনুযায়ী কার্ডে অন বা অফ করুন</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="showCommentBadge" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div id="commentOptionsBody" class="comment-options-body">
+            <div class="control-group">
+              <label for="commentText">ব্যাজের লেখা</label>
+              <input
+                type="text"
+                id="commentText"
+                value="বিস্তারিত কমেন্টে"
+                placeholder="যেমন: বিস্তারিত কমেন্টে দেখুন"
+              />
+            </div>
+
+            <div class="control-group">
+              <label for="commentPosition">কোথায় দেখাবে? (নিউজ কার্ডে)</label>
+              <select id="commentPosition">
+                <option value="footer-right" selected>নিচে ডান পাশে (ওয়েবসাইটের পাশে)</option>
+                <option value="photo-bottom-right">ছবির নিচে ডান কোণায়</option>
+                <option value="photo-bottom-center">ছবির ঠিক নিচে মাঝখানে</option>
+                <option value="below-headline">শিরোনামের নিচে</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right / Top (Mobile) Live Canvas Preview -->
+    <section class="preview-panel" aria-label="লাইভ প্রিভিউ">
+      <div class="preview-header">
+        <span class="live-badge"><span class="dot"></span> লাইভ প্রিভিউ</span>
+        <span class="resolution-info" id="resolutionInfo">1080 × 1080 px</span>
+      </div>
+      <div class="canvas-stage">
+        <canvas id="cardCanvas" width="1080" height="1080"></canvas>
+      </div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- Mobile App-Style Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="মোবাইল নেভিগেশন">
+    <button type="button" class="mob-nav-btn active" data-tab="content" id="mobTabContent">
+      <span class="mob-icon">📝</span>
+      <span>তথ্য ও ছবি</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="design" id="mobTabDesign">
+      <span class="mob-icon">🎨</span>
+      <span>টেমপ্লেট</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="channel" id="mobTabChannel">
+      <span class="mob-icon">📺</span>
+      <span>চ্যানেল</span>
+    </button>
+    <button type="button" class="mob-nav-btn mob-download-btn" id="btnMobileDownload">
+      <span class="mob-icon">⬇</span>
+      <span>ডাউনলোড</span>
+    </button>
+  </nav>
+
+  <script src="default-logo.js"></script>
+  <script src="bg-remover.js"></script>
+  <script src="quote-templates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
