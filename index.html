@@ -208,6 +208,52 @@
             <input type="range" id="mergeGap" min="0" max="20" value="6" />
           </div>
         </div>
+
+        <!-- Photo Watermark Protection -->
+        <div class="feature-toggle-card">
+          <div class="label-row">
+            <div>
+              <div class="feature-title">ছবির ওয়াটারমার্ক (Watermark)</div>
+              <div class="feature-sub">ছবি কপি বা চুরি রোধে হালকা ওয়াটারমার্ক</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="showWatermark" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div id="watermarkOptionsBody" class="comment-options-body">
+            <div class="control-row-2">
+              <div class="control-group">
+                <label for="watermarkType">ওয়াটারমার্ক ধরন</label>
+                <select id="watermarkType">
+                  <option value="text" selected>টেক্সট (Text)</option>
+                  <option value="logo">চ্যানেলের লোগো</option>
+                  <option value="both">লোগো + টেক্সট</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="watermarkPattern">প্যাটার্ন / অবস্থান</label>
+                <select id="watermarkPattern">
+                  <option value="tiled" selected>ডায়াগোনাল গ্রিড (সবচেয়ে নিরাপদ)</option>
+                  <option value="center">মাঝখানে বড় (Center)</option>
+                  <option value="corner">নিচে কোণায় (Corner)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="control-row-2">
+              <div class="control-group">
+                <label for="watermarkText">ওয়াটারমার্ক লেখা</label>
+                <input type="text" id="watermarkText" value="TDN বাংলা • www.tdnbangla.in" placeholder="TDN বাংলা" />
+              </div>
+              <div class="control-group">
+                <label for="watermarkOpacity">হালকা/গাঢ় (<span id="watermarkOpacityVal">16</span>%)</label>
+                <input type="range" id="watermarkOpacity" min="5" max="45" value="16" />
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- TAB 1B: QUOTATION POSTER CONTENT -->
