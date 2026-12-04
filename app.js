@@ -153,6 +153,12 @@
     photoRadius: 16,
     mergeGap: 6,
 
+    showWatermark: true,
+    watermarkType: 'text',
+    watermarkPattern: 'tiled',
+    watermarkText: 'TDN বাংলা • www.tdnbangla.in',
+    watermarkOpacity: 16,
+
     channelName: 'TDN বাংলা',
     showChannelName: true,
     channelWebsite: 'www.tdnbangla.in',
@@ -231,6 +237,11 @@
     ['photo2Y', 'value', Number],
     ['photoRadius', 'value', Number],
     ['mergeGap', 'value', Number],
+    ['showWatermark', 'checked'],
+    ['watermarkType', 'value'],
+    ['watermarkPattern', 'value'],
+    ['watermarkText', 'value'],
+    ['watermarkOpacity', 'value', Number],
     ['channelName', 'value'],
     ['showChannelName', 'checked'],
     ['channelWebsite', 'value'],
@@ -285,6 +296,7 @@
     document.getElementById('photo2YVal').textContent = state.photo2Y;
     document.getElementById('photoRadiusVal').textContent = state.photoRadius;
     document.getElementById('mergeGapVal').textContent = state.mergeGap;
+    document.getElementById('watermarkOpacityVal').textContent = state.watermarkOpacity;
     document.getElementById('logoSizeVal').textContent = state.logoSize;
     document.getElementById('quoteSizeVal').textContent = state.quoteSize;
     document.getElementById('quotePhotoZoomVal').textContent = state.quotePhotoZoom;
@@ -306,6 +318,7 @@
 
     document.getElementById('commentOptionsBody').classList.toggle('disabled', !state.showCommentBadge);
     document.getElementById('socialOptionsBody').classList.toggle('disabled', !state.showSocialRow);
+    document.getElementById('watermarkOptionsBody').classList.toggle('disabled', !state.showWatermark);
   }
 
   function syncInputsFromState() {
@@ -812,6 +825,10 @@
       );
     }
 
+    if (state.showWatermark) {
+      drawPhotoWatermark(photoX, photoTop, photoW, photoH);
+    }
+
     if (
       state.showCommentBadge &&
       (state.commentPosition === 'photo-bottom-right' ||
@@ -823,6 +840,71 @@
       ctx.fillStyle = overlayGrad;
       ctx.fillRect(photoX, photoTop + photoH - 96, photoW, 96);
     }
+    ctx.restore();
+  }
+
+  function drawPhotoWatermark(px, py, pw, ph) {
+    const alpha = Math.max(0.04, Math.min(0.6, state.watermarkOpacity / 100));
+    const wmText = (state.watermarkText || state.channelName || 'TDN বাংলা').trim();
+    const useLogo = (state.watermarkType === 'logo' || state.watermarkType === 'both') && loadedLogo;
+    const useText = state.watermarkType === 'text' || state.watermarkType === 'both' || !loadedLogo;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    function drawWmStamp(cx, cy, scale = 1) {
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      if (useLogo && useText) {
+        const lh = Math.round(34 * scale);
+        const lw = (loadedLogo.width / loadedLogo.height) * lh;
+        ctx.font = `700 ${Math.round(22 * scale)}px ${state.fontFamily}`;
+        const tw = ctx.measureText(wmText).width;
+        const totalW = lw + 10 + tw;
+        ctx.drawImage(loadedLogo, -totalW / 2, -lh / 2, lw, lh);
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 4;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(wmText, -totalW / 2 + lw + 10, 1);
+      } else if (useLogo) {
+        const lh = Math.round(52 * scale);
+        const lw = (loadedLogo.width / loadedLogo.height) * lh;
+        ctx.drawImage(loadedLogo, -lw / 2, -lh / 2, lw, lh);
+      } else {
+        ctx.font = `700 ${Math.round(24 * scale)}px ${state.fontFamily}`;
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 4;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(wmText, 0, 0);
+      }
+
+      ctx.restore();
+    }
+
+    if (state.watermarkPattern === 'tiled') {
+      const stepX = Math.max(260, Math.round(pw * 0.42));
+      const stepY = Math.max(150, Math.round(ph * 0.34));
+      for (let row = 0, y = py + 45; y < py + ph + 40; row++, y += stepY) {
+        const offsetX = (row % 2) * (stepX / 2);
+        for (let x = px + 60 + offsetX; x < px + pw + 60; x += stepX) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(-0.36); // subtle -21deg diagonal anti-theft angle
+          drawWmStamp(0, 0, 0.92);
+          ctx.restore();
+        }
+      }
+    } else if (state.watermarkPattern === 'center') {
+      drawWmStamp(px + pw / 2, py + ph / 2, 1.75);
+    } else if (state.watermarkPattern === 'corner') {
+      drawWmStamp(px + pw - 165, py + ph - 36, 0.9);
+    }
+
     ctx.restore();
   }
 
@@ -1619,6 +1701,11 @@
         commentText: state.commentText,
         commentPosition: state.commentPosition,
         headlineHighlightStyle: state.headlineHighlightStyle,
+        showWatermark: state.showWatermark,
+        watermarkType: state.watermarkType,
+        watermarkPattern: state.watermarkPattern,
+        watermarkText: state.watermarkText,
+        watermarkOpacity: state.watermarkOpacity,
       };
       try {
         localStorage.setItem(PRESET_STORAGE_KEY, JSON.stringify(preset));
